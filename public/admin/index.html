@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaibhav Silks — B2B Admin & CMS Portal</title>
+  <style>
+    :root {
+      --navy: #0a2540;
+      --blue: #0071bc;
+      --orange: #f5821f;
+      --red: #ed1c24;
+      --bg: #f8fafc;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: #0f172a; }
+    header { background: var(--navy); color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; }
+    .badge { background: var(--orange); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    .login-box { max-width: 420px; margin: 72px auto; }
+    h1, h2, h3 { margin-top: 0; color: var(--navy); }
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--navy); }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    button { background: var(--blue); color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    button.orange { background: var(--orange); }
+    button.secondary { background: #e2e8f0; color: var(--navy); }
+    button.danger { background: var(--red); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .stat-label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; color: #64748b; background: #f8fafc; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+    .pill.new { background: #fef3c7; color: #92400e; }
+    .pill.quoted { background: #dcfce7; color: #166534; }
+    .hidden { display: none; }
+    .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .msg.ok { background: #dcfce7; color: #166534; }
+    .msg.err { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Vaibhav Silks</span>
+      <span class="badge">ADMIN PORTAL</span>
+    </div>
+    <div id="userControls" class="hidden">
+      <span id="userEmail" style="font-size:12px;margin-right:12px;color:#cbd5e1;"></span>
+      <button id="logoutBtn" class="secondary">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login View -->
+    <section id="loginView" class="card login-box">
+      <h2>Administrator Sign In</h2>
+      <p style="font-size:13px;color:#475569;margin-bottom:16px;">Sign in to manage B2B enquiries, fabric products, manual translations, media and SEO rules.</p>
+      <div id="loginError" class="msg err hidden"></div>
+      <form id="loginForm">
+        <label for="loginEmail">Admin Email</label>
+        <input id="loginEmail" type="email" required value="admin@vaibhavsilks.com" />
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required />
+        <button type="submit" style="width:100%;">Sign In</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="appView" class="hidden">
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="enquiries">B2B Enquiries</button>
+        <button class="tab" data-tab="products">Products & Categories</button>
+        <button class="tab" data-tab="translations">Translations & Locales</button>
+        <button class="tab" data-tab="media">Media & Catalogue PDF</button>
+        <button class="tab" data-tab="seo">301 / 410 URL Rules</button>
+        <button class="tab" data-tab="email">Email Routing & Logs</button>
+      </div>
+
+      <div id="statusBanner" class="msg ok hidden"></div>
+
+      <!-- Tab: Enquiries -->
+      <div id="tab-enquiries" class="card tab-panel">
+        <h2>B2B Bulk Enquiries</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref ID</th>
+                <th>Buyer / Company</th>
+                <th>Fabric & Qty</th>
+                <th>Specs & Port</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="enquiriesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Products -->
+      <div id="tab-products" class="card tab-panel hidden">
+        <h2>Manage Fabric Products</h2>
+        <form id="productForm" style="margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+          <div class="row">
+            <div><label>Slug (Canonical)</label><input id="prodSlug" required placeholder="e.g. moss-satin" /></div>
+            <div><label>Trade Name</label><input id="prodName" required placeholder="e.g. Moss Satin" /></div>
+            <div><label>Canonical Category</label><input id="prodCat" required value="satin" /></div>
+            <div><label>Sort Number</label><input id="prodSort" type="number" required value="105" /></div>
+          </div>
+          <label>English Summary</label>
+          <input id="prodSummary" required placeholder="Short B2B summary..." />
+          <label>English Description</label>
+          <textarea id="prodDesc" rows="2" required placeholder="Detailed product description..."></textarea>
+          <button type="submit" class="orange">Save / Update Product</button>
+        </form>
+        <table>
+          <thead><tr><th>Sort</th><th>Trade Name</th><th>Canonical URL</th><th>Cross-Links</th><th>Actions</th></tr></thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab: Translations -->
+      <div id="tab-translations" class="card tab-panel hidden">
+        <h2>Manual Translation Overrides & Languages</h2>
+        <div class="row">
+          <form id="translationForm" class="card" style="margin:0;">
+            <h3>Edit Translation Key</h3>
+            <label>Locale</label>
+            <select id="transLocale">
+              <option value="en">English (en)</option>
+              <option value="fr">French (fr)</option>
+              <option value="ar">Arabic RTL (ar)</option>
+              <option value="es">Spanish (es)</option>
+            </select>
+            <label>Key Path</label>
+            <input id="transKey" required placeholder="e.g. home.heroSubtitle" />
+            <label>Translated Value</label>
+            <textarea id="transValue" rows="2" required></textarea>
+            <button type="submit">Save Translation</button>
+          </form>
+
+          <form id="localeForm" class="card" style="margin:0;">
+            <h3>Add Future Language (e.g. Portuguese)</h3>
+            <label>Code</label><input id="locCode" required placeholder="pt" />
+            <label>English Name</label><input id="locName" required placeholder="Portuguese" />
+            <label>Native Name</label><input id="locNative" required placeholder="Português" />
+            <label>Direction</label>
+            <select id="locDir"><option value="ltr">LTR</option><option value="rtl">RTL</option></select>
+            <button type="submit" class="orange">Add Language</button>
+          </form>
+        </div>
+        <h3 style="margin-top:20px;">Saved Overrides</h3>
+        <table>
+          <thead><tr><th>Locale</th><th>Key</th><th>Value</th><th>Updated By</th></tr></thead>
+          <tbody id="translationsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab: Media -->
+      <div id="tab-media" class="card tab-panel hidden">
+        <h2>Upload Original Fabric Photos & Approved Catalogue PDF</h2>
+        <form id="mediaForm">
+          <div class="row">
+            <div>
+              <label>Asset Kind</label>
+              <select id="mediaKind">
+                <option value="fabric">Fabric Photograph</option>
+                <option value="catalogue">Approved Catalogue PDF</option>
+                <option value="facility">Surat Facility Photo</option>
+              </select>
+            </div>
+            <div>
+              <label>File (JPG, PNG, WEBP, AVIF, PDF — Max 5 MB)</label>
+              <input id="mediaFile" type="file" required />
+            </div>
+          </div>
+          <button type="submit">Upload Asset</button>
+        </form>
+        <table style="margin-top:16px;">
+          <thead><tr><th>Original Name</th><th>Kind</th><th>URL Path</th><th>Size</th></tr></thead>
+          <tbody id="mediaBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab: SEO Redirects & P0 -->
+      <div id="tab-seo" class="card tab-panel hidden">
+        <h2>301 Redirects & P0 Spam 410 Rules</h2>
+        <form id="ruleForm">
+          <div class="row">
+            <div><label>Source Path</label><input id="ruleSource" required placeholder="/old-page" /></div>
+            <div><label>Target Path (blank for 410)</label><input id="ruleTarget" placeholder="/fabrics/chiffon" /></div>
+            <div>
+              <label>Rule Type</label>
+              <select id="ruleType">
+                <option value="REDIRECT">301 Redirect</option>
+                <option value="GONE_SPAM">410 Gone (Spam Cleanup)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit">Save URL Rule</button>
+        </form>
+        <table style="margin-top:16px;">
+          <thead><tr><th>Source</th><th>Target</th><th>Code</th><th>Type</th><th>Action</th></tr></thead>
+          <tbody id="rulesBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab: Email Logs -->
+      <div id="tab-email" class="card tab-panel hidden">
+        <h2>Email Configuration Health & Outbound Logs</h2>
+        <div id="emailHealthBox" style="margin-bottom:16px;font-size:13px;"></div>
+        <table>
+          <thead><tr><th>Recipient</th><th>From</th><th>Reply-To</th><th>Subject</th><th>Status</th><th>Time</th></tr></thead>
+          <tbody id="emailLogsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/admin/app.js"></script>
+</body>
+</html>
