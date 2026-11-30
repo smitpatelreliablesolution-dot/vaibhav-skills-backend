@@ -33,7 +33,7 @@ export function createApp() {
     })
   );
 
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "10mb" }));
   app.use(express.urlencoded({ extended: true }));
 
   const authRateLimit = rateLimit({
@@ -55,6 +55,7 @@ export function createApp() {
   }
 
   app.use("/api/v1/auth", authRateLimit, authRouter);
+  app.use("/api/v1", homeRouter);
   app.use("/api/v1", publicRouter);
   app.use("/api/v1/admin", adminRouter);
 

@@ -33,4 +33,9 @@ export const env = {
   },
   uploadDir: path.resolve(process.cwd(), process.env.UPLOAD_DIR || "./uploads"),
   maxUploadBytes: Number(process.env.MAX_UPLOAD_MB || 5) * 1024 * 1024,
+  backupDir: path.resolve(process.cwd(), process.env.BACKUP_DIR || "./backups"),
+  autoBackupIntervalHours: Number(process.env.AUTO_BACKUP_INTERVAL_HOURS || 24),
+  backupRetentionCount: Number(process.env.BACKUP_RETENTION_COUNT || 14),
+  turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY || "",
+  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || "",
 } as const;
