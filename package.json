@@ -5,10 +5,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
+    "dev": "node init && tsx watch src/server.ts",
+    "build": "node init && tsc",
+    "start": "node init && node dist/server.js",
     "seed": "tsx src/db/seed.ts",
+    "backup": "tsx src/scripts/backup.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx src/tests/api.test.ts"
   },
@@ -21,6 +22,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.13.1",
     "multer": "^2.5.0",
+    "node-fetch": "^3.3.2",
     "nodemailer": "^6.10.0",
     "zod": "^3.24.2"
   },

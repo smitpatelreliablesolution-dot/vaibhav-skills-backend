@@ -10,6 +10,7 @@ const categorySchema = new Schema(
     listedQualities: { type: [String], default: [] },
     relatedFinishedSlugs: { type: [String], default: [] },
     verifiedNote: { type: Schema.Types.Mixed, default: null },
+    images: { type: Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

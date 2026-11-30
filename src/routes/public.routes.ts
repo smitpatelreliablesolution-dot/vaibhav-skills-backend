@@ -1,11 +1,14 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
+import { env } from "../config/env.js";
 import { isMongoConnected } from "../db/mongo.js";
 import { CompanySettingModel } from "../models/CompanySetting.js";
 import { LocaleConfigModel } from "../models/LocaleConfig.js";
 import { CategoryModel } from "../models/Category.js";
 import { ProductModel } from "../models/Product.js";
+import { FinishedProductModel } from "../models/FinishedProduct.js";
+import { ApplicationHubModel } from "../models/ApplicationHub.js";
 import { TranslationOverrideModel } from "../models/TranslationOverride.js";
 import { UrlRuleModel } from "../models/UrlRule.js";
 import { EnquiryModel } from "../models/Enquiry.js";
@@ -54,7 +57,7 @@ publicRouter.get("/health", (_req, res) => {
 
 publicRouter.get("/company", async (_req, res) => {
   const setting = await CompanySettingModel.findOne({ key: "company_profile" }).lean();
-  const locales = await LocaleConfigModel.find({ isActive: true }).sort({ sortOrder: 1 }).lean();
+  const locales = await LocaleConfigModel.find({ isActive: true }).sort({ sortOrder: 1, _id: 1 }).lean();
   res.json({
     success: true,
     company: setting?.value ?? {},
@@ -63,7 +66,7 @@ publicRouter.get("/company", async (_req, res) => {
 });
 
 publicRouter.get("/categories", async (_req, res) => {
-  const categories = await CategoryModel.find({ isActive: true }).sort({ sortOrder: 1 }).lean();
+  const categories = await CategoryModel.find({ isActive: true }).sort({ sortOrder: 1, _id: 1 }).lean();
   res.json({ success: true, categories });
 });
 
@@ -140,14 +143,94 @@ publicRouter.get("/redirects", async (_req, res) => {
   res.json({ success: true, rules });
 });
 
+publicRouter.get("/locales", async (_req, res) => {
+  const locales = await LocaleConfigModel.find({ isActive: true }).sort({ sortOrder: 1, _id: 1 }).lean();
+  res.json({ success: true, locales });
+});
+
+publicRouter.get("/finished-products", async (_req, res) => {
+  const finishedProducts = await FinishedProductModel.find({ isActive: true })
+    .sort({ sortOrder: 1, _id: 1 })
+    .lean();
+  res.json({ success: true, finishedProducts });
+});
+
+publicRouter.get("/finished-products/:slug", async (req, res) => {
+  const item = await FinishedProductModel.findOne({
+    slug: String(req.params.slug),
+    isActive: true,
+  }).lean();
+  if (!item) {
+    res.status(404).json({ success: false, error: "Finished product not found." });
+    return;
+  }
+  res.json({ success: true, finishedProduct: item });
+});
+
+publicRouter.get("/applications", async (_req, res) => {
+  const applications = await ApplicationHubModel.find({ isActive: true })
+    .sort({ sortOrder: 1, _id: 1 })
+    .lean();
+  res.json({ success: true, applications });
+});
+
+publicRouter.get("/applications/:slug", async (req, res) => {
+  const hub = await ApplicationHubModel.findOne({
+    slug: String(req.params.slug),
+    isActive: true,
+  }).lean();
+  if (!hub) {
+    res.status(404).json({ success: false, error: "Application hub not found." });
+    return;
+  }
+  res.json({ success: true, application: hub });
+});
+
+async function verifyTurnstileToken(token: string, remoteIp?: string): Promise<boolean> {
+  if (!env.turnstileSecretKey || env.nodeEnv === "test") return true;
+  if (!token) return false;
+  try {
+    const body = new URLSearchParams({
+      secret: env.turnstileSecretKey,
+      response: token,
+      ...(remoteIp ? { remoteip: remoteIp } : {}),
+    });
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { success?: boolean };
+    return Boolean(data.success);
+  } catch {
+    return false;
+  }
+}
+
 publicRouter.post(
   "/enquiries",
   enquiryRateLimit,
   enquiryUpload.single("attachment"),
   async (req, res) => {
     const honeypot = typeof req.body?.website_url === "string" ? req.body.website_url.trim() : "";
-    if (honeypot) {
+    const rawElapsed = req.body?.formElapsedMs;
+    const elapsedMs = rawElapsed !== undefined ? Number(rawElapsed) : NaN;
+    if (honeypot || (Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs < 1200)) {
       res.status(200).json({ success: true, referenceId: "VS-FILTERED" });
+      return;
+    }
+
+    const turnstileToken =
+      typeof req.body?.["cf-turnstile-response"] === "string"
+        ? req.body["cf-turnstile-response"].trim()
+        : "";
+    const turnstileOk = await verifyTurnstileToken(turnstileToken, req.ip);
+    if (!turnstileOk) {
+      res.status(400).json({
+        success: false,
+        error: "Anti-bot verification failed. Please complete the verification check and retry.",
+      });
       return;
     }
 
@@ -162,6 +245,14 @@ publicRouter.post(
     }
 
     const d = parsed.data;
+    const linkMatches = `${d.additionalRequirements} ${d.colourDesign}`.match(/https?:\/\//gi);
+    if (linkMatches && linkMatches.length > 3) {
+      res.status(400).json({
+        success: false,
+        error: "Too many external links in enquiry message.",
+      });
+      return;
+    }
     const referenceId = `VS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
     const file = req.file;
 

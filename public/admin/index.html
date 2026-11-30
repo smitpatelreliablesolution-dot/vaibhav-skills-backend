@@ -18,17 +18,29 @@
     header { background: var(--navy); color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
     .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; }
     .badge { background: var(--orange); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
-    .container { max-width: 1240px; margin: 24px auto; padding: 0 20px; }
+    .container { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
     .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
     .login-box { max-width: 420px; margin: 72px auto; }
     h1, h2, h3 { margin-top: 0; color: var(--navy); }
     label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--navy); }
-    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; margin-bottom: 12px; font-family: inherit; }
+    select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-color: #fff; padding-right: 38px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230a2540' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 15px 15px; background-position: right 12px center; }
     button { background: var(--blue); color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    button:hover { opacity: 0.92; }
+    a[href], button:not(:disabled), select:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), input[type="file"]:not(:disabled), input[type="file"]:not(:disabled)::file-selector-button, [role="button"], [onclick] { cursor: pointer; }
+    button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
+    button:disabled { opacity: 0.48; }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; backdrop-filter: blur(2px); }
+    .modal-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; max-width: 440px; width: 100%; padding: 22px; box-shadow: 0 20px 45px rgba(10, 37, 64, 0.22); }
+    .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .modal-icon { width: 36px; height: 36px; border-radius: 10px; background: #fee2e2; color: var(--red); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+    .modal-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--navy); }
+    .modal-msg { margin: 0 0 18px 0; font-size: 13px; line-height: 1.5; color: #475569; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
     button.orange { background: var(--orange); }
     button.secondary { background: #e2e8f0; color: var(--navy); }
     button.danger { background: var(--red); }
+    button.sm { padding: 5px 10px; font-size: 12px; }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .tab { background: #fff; color: var(--navy); border: 1px solid var(--border); }
     .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
@@ -39,14 +51,72 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { font-size: 11px; text-transform: uppercase; color: #64748b; background: #f8fafc; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
     .pill.new { background: #fef3c7; color: #92400e; }
     .pill.quoted { background: #dcfce7; color: #166534; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
     .msg.ok { background: #dcfce7; color: #166534; }
     .msg.err { background: #fee2e2; color: #991b1b; }
+    .input-error { border-color: var(--red) !important; background: #fffafb; }
+    .field-error { color: var(--red); font-size: 11px; font-weight: 600; margin: -8px 0 10px 0; }
+    .pwd-wrap + .field-error, .upload-slot + .field-error { margin-top: -6px; }
+    .inline-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .upload-slot { border: 1px solid var(--border); background: #f8fafc; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+    .upload-drop { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px dashed #cbd5e1; background: #fff; border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 12px; }
+    .upload-drop:hover { border-color: var(--blue); }
+    .upload-preview { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .upload-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .upload-thumb { width: 42px; height: 42px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: #fff; flex-shrink: 0; }
+    .upload-pdf-icon { width: 42px; height: 42px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: #fff7ed; color: var(--orange); border: 1px solid #fed7aa; font-weight: 800; font-size: 11px; flex-shrink: 0; }
+    .upload-fname { font-size: 12px; font-weight: 600; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+    .upload-file-hidden { display: none !important; }
+    .pwd-wrap { position: relative; margin-bottom: 12px; }
+    .pwd-wrap input { margin-bottom: 0; padding-right: 40px; }
+    .pwd-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; color: #64748b; border: none; padding: 5px 7px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .pwd-toggle:hover { color: var(--navy); background: #f1f5f9; opacity: 1; }
+    @media (max-width: 640px) {
+      header { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
+      .container { margin: 14px auto; padding: 0 12px; }
+      .card { padding: 14px; margin-bottom: 14px; }
+      table, thead, tbody, th, td, tr { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        background: #fff;
+      }
+      tbody tr td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 7px 0;
+        font-size: 12px;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+      tbody tr td:last-child { border-bottom: none; padding-bottom: 0; }
+      tbody tr td[colspan] { display: block; text-align: center; }
+      tbody tr td[colspan]::before { display: none; }
+      tbody tr td::before {
+        content: attr(data-label);
+        font-size: 10px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        text-align: left;
+        flex-shrink: 0;
+        padding-top: 2px;
+      }
+      tbody tr td .inline-actions { justify-content: flex-end; }
+      .upload-preview { flex-direction: column; align-items: stretch; }
+      .upload-drop { flex-direction: column; align-items: stretch; gap: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -62,47 +132,60 @@
   </header>
 
   <main class="container">
-    <!-- Login View -->
-    <section id="loginView" class="card login-box">
+    <section id="loginView" class="card login-box hidden">
       <h2>Administrator Sign In</h2>
-      <p style="font-size:13px;color:#475569;margin-bottom:16px;">Sign in to manage B2B enquiries, fabric products, manual translations, media and SEO rules.</p>
+      <p style="font-size:13px;color:#475569;margin-bottom:16px;">Sign in to manage B2B enquiries, fabric products, technical specs, manual translations, media and SEO rules.</p>
       <div id="loginError" class="msg err hidden"></div>
       <form id="loginForm">
         <label for="loginEmail">Admin Email</label>
-        <input id="loginEmail" type="email" required value="admin@vaibhavsilks.com" />
+        <input id="loginEmail" type="email" required value="admin@vaibhavsilks.com" placeholder="admin@vaibhavsilks.com" />
         <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" required />
+        <div class="pwd-wrap">
+          <input id="loginPassword" type="password" required placeholder="Enter administrator password" />
+          <button type="button" class="pwd-toggle" data-pwd-toggle="loginPassword" aria-label="Show password" aria-pressed="false" title="Show password"></button>
+        </div>
         <button type="submit" style="width:100%;">Sign In</button>
       </form>
     </section>
 
-    <!-- Dashboard View -->
     <section id="appView" class="hidden">
       <div class="stats-grid" id="statsGrid"></div>
 
       <div class="tabs">
         <button class="tab active" data-tab="enquiries">B2B Enquiries</button>
-        <button class="tab" data-tab="products">Products & Categories</button>
-        <button class="tab" data-tab="translations">Translations & Locales</button>
-        <button class="tab" data-tab="media">Media & Catalogue PDF</button>
+        <button class="tab" data-tab="products">Products</button>
+        <button class="tab" data-tab="categories">Categories</button>
+        <button class="tab" data-tab="finished">Finished Products</button>
+        <button class="tab" data-tab="translations">Translations &amp; Languages</button>
+        <button class="tab" data-tab="media">Media &amp; Catalogue PDF</button>
         <button class="tab" data-tab="seo">301 / 410 URL Rules</button>
-        <button class="tab" data-tab="email">Email Routing & Logs</button>
+        <button class="tab" data-tab="email">Email Routing &amp; Logs</button>
+        <button class="tab" data-tab="settings">Company &amp; SEO Settings</button>
       </div>
 
       <div id="statusBanner" class="msg ok hidden"></div>
 
       <!-- Tab: Enquiries -->
       <div id="tab-enquiries" class="card tab-panel">
-        <h2>B2B Bulk Enquiries</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="margin:0;">B2B Bulk Enquiries</h2>
+          <select id="enqStatusFilter" style="width:auto;margin:0;">
+            <option value="">All Statuses</option>
+            <option value="NEW">NEW</option>
+            <option value="REVIEWED">REVIEWED</option>
+            <option value="QUOTED">QUOTED</option>
+            <option value="ARCHIVED">ARCHIVED</option>
+          </select>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>Ref ID</th>
                 <th>Buyer / Company</th>
-                <th>Fabric & Qty</th>
-                <th>Specs & Port</th>
-                <th>Status</th>
+                <th>Fabric &amp; Qty</th>
+                <th>Specs &amp; Port</th>
+                <th>Status &amp; Notes</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -113,32 +196,129 @@
 
       <!-- Tab: Products -->
       <div id="tab-products" class="card tab-panel hidden">
-        <h2>Manage Fabric Products</h2>
+        <h2>Manage Fabric Products &amp; Technical Specifications</h2>
         <form id="productForm" style="margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);">
           <div class="row">
-            <div><label>Slug (Canonical)</label><input id="prodSlug" required placeholder="e.g. moss-satin" /></div>
+            <div><label>Slug (Canonical URL)</label><input id="prodSlug" required placeholder="e.g. moss-satin" /></div>
             <div><label>Trade Name</label><input id="prodName" required placeholder="e.g. Moss Satin" /></div>
-            <div><label>Canonical Category</label><input id="prodCat" required value="satin" /></div>
-            <div><label>Sort Number</label><input id="prodSort" type="number" required value="105" /></div>
+            <div><label>Canonical Category Slug</label><input id="prodCat" required value="satin" placeholder="e.g. satin" /></div>
+            <div><label>Cross-Linked Categories (comma-separated)</label><input id="prodCross" placeholder="satin, crepe" /></div>
+            <div><label>Sort Number</label><input id="prodSort" type="number" required value="105" placeholder="e.g. 105" /></div>
+            <div><label>Pattern Theme</label><input id="prodPattern" required value="satin" placeholder="e.g. satin, crepe" /></div>
           </div>
-          <label>English Summary</label>
-          <input id="prodSummary" required placeholder="Short B2B summary..." />
+          <div class="row">
+            <div class="upload-slot" data-target="prodImgMain" data-kind="fabric" data-accept="image/jpeg,image/png,image/webp,image/avif" data-label="Main Photo">
+              <label>Main Photo</label>
+              <input type="hidden" id="prodImgMain" />
+              <div class="upload-ui"></div>
+            </div>
+            <div class="upload-slot" data-target="prodImgTex" data-kind="fabric" data-accept="image/jpeg,image/png,image/webp,image/avif" data-label="Texture Photo">
+              <label>Texture Photo</label>
+              <input type="hidden" id="prodImgTex" />
+              <div class="upload-ui"></div>
+            </div>
+            <div class="upload-slot" data-target="prodImgDrape" data-kind="fabric" data-accept="image/jpeg,image/png,image/webp,image/avif" data-label="Drape Photo">
+              <label>Drape Photo</label>
+              <input type="hidden" id="prodImgDrape" />
+              <div class="upload-ui"></div>
+            </div>
+            <div><label>Featured on Homepage</label><select id="prodFeatured"><option value="false">No</option><option value="true">Yes</option></select></div>
+          </div>
+          <div class="row">
+            <div><label>Composition</label><input id="specComp" placeholder="100% Polyester" /></div>
+            <div><label>GSM</label><input id="specGsm" placeholder="110 GSM / Per buyer spec" /></div>
+            <div><label>Usable / Full Width</label><input id="specWidth" placeholder="44 in / 58 in" /></div>
+            <div><label>Weave Construction</label><input id="specWeave" placeholder="Satin-face woven crepe" /></div>
+            <div><label>Finish</label><input id="specFinish" placeholder="Solid-dyed, PFD, printed" /></div>
+            <div><label>Colours</label><input id="specColours" placeholder="Custom Pantone / Shade card" /></div>
+            <div><label>Export Packing</label><input id="specPacking" placeholder="Export roll / bale packing" /></div>
+            <div><label>MOQ</label><input id="specMoq" placeholder="Confirmed on quotation" /></div>
+            <div><label>Delivery Lead Time</label><input id="specDelivery" placeholder="Order-specific schedule" /></div>
+          </div>
+          <label>Applications (comma-separated)</label>
+          <input id="prodApps" placeholder="Moroccan Caftans, Dresses, Robes" />
+          <div class="row">
+            <div><label>English Summary</label><input id="prodSummary" required placeholder="Short B2B summary..." /></div>
+            <div><label>French Summary</label><input id="prodSummaryFr" placeholder="Résumé français..." /></div>
+            <div><label>Arabic Summary</label><input id="prodSummaryAr" dir="rtl" placeholder="ملخص قصير..." /></div>
+            <div><label>Spanish Summary</label><input id="prodSummaryEs" placeholder="Resumen en español..." /></div>
+          </div>
           <label>English Description</label>
-          <textarea id="prodDesc" rows="2" required placeholder="Detailed product description..."></textarea>
-          <button type="submit" class="orange">Save / Update Product</button>
+          <textarea id="prodDesc" rows="2" required placeholder="Detailed B2B description..."></textarea>
+          <div class="inline-actions">
+            <button type="submit" class="orange">Save / Update Product</button>
+            <button type="button" class="secondary" onclick="resetProductForm()">Clear Form</button>
+          </div>
+        </form>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Sort</th><th>Trade Name</th><th>Canonical URL</th><th>Cross-Links</th><th>Actions</th></tr></thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Categories -->
+      <div id="tab-categories" class="card tab-panel hidden">
+        <h2>Manage Fabric Categories</h2>
+        <form id="categoryForm" style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+          <div class="row">
+            <div><label>Category Slug</label><input id="catSlug" required readonly placeholder="Select from list below" style="background:#f1f5f9;" /></div>
+            <div><label>Sort Order</label><input id="catSort" type="number" required placeholder="e.g. 1" /></div>
+            <div class="upload-slot" data-target="catImg" data-kind="fabric" data-accept="image/jpeg,image/png,image/webp,image/avif" data-label="Category Image">
+              <label>Category Image</label>
+              <input type="hidden" id="catImg" />
+              <div class="upload-ui"></div>
+            </div>
+          </div>
+          <div class="row">
+            <div><label>Name (EN)</label><input id="catNameEn" required placeholder="e.g. Satin Fabrics" /></div>
+            <div><label>Name (FR)</label><input id="catNameFr" placeholder="e.g. Tissus Satin" /></div>
+            <div><label>Name (AR)</label><input id="catNameAr" dir="rtl" placeholder="أقمشة الساتان" /></div>
+            <div><label>Name (ES)</label><input id="catNameEs" placeholder="e.g. Telas Satén" /></div>
+          </div>
+          <label>Tagline (EN)</label><input id="catTagEn" placeholder="e.g. Lustrous weave for bridal, festive and export lines" />
+          <label>Intro (EN)</label><textarea id="catIntroEn" rows="2" placeholder="Enter commercial category introduction..."></textarea>
+          <label>Listed Qualities (comma-separated)</label><input id="catQualities" placeholder="e.g. Moss Satin, Diamond Satin, Heavy Satin" />
+          <button type="submit" class="orange">Update Selected Category</button>
         </form>
         <table>
-          <thead><tr><th>Sort</th><th>Trade Name</th><th>Canonical URL</th><th>Cross-Links</th><th>Actions</th></tr></thead>
-          <tbody id="productsBody"></tbody>
+          <thead><tr><th>#</th><th>Slug</th><th>English Name</th><th>Qualities Count</th><th>Action</th></tr></thead>
+          <tbody id="categoriesBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab: Finished Products -->
+      <div id="tab-finished" class="card tab-panel hidden">
+        <h2>Manage Finished Textile &amp; Uniform Products</h2>
+        <form id="finishedForm" style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+          <div class="row">
+            <div><label>Slug</label><input id="finSlug" required placeholder="uniform-sarees" /></div>
+            <div><label>Sort Order</label><input id="finSort" type="number" value="8" placeholder="e.g. 8" /></div>
+            <div><label>Uniform Line Link</label><select id="finUniform"><option value="false">No</option><option value="true">Yes</option></select></div>
+          </div>
+          <div class="row">
+            <div><label>Name (EN)</label><input id="finNameEn" required placeholder="e.g. Uniform Sarees" /></div>
+            <div><label>Short Desc (EN)</label><input id="finShortEn" required placeholder="Short institutional supply summary..." /></div>
+            <div><label>Dimensions (EN)</label><input id="finDimEn" required placeholder="e.g. 5.5m / 6.3m with blouse piece" /></div>
+            <div><label>Fabric Choices (EN)</label><input id="finFabEn" required placeholder="e.g. Georgette, Chiffon, Crepe" /></div>
+          </div>
+          <label>Description (EN)</label><textarea id="finDescEn" rows="2" required placeholder="Detailed specification for bulk buyers..."></textarea>
+          <label>Finishing &amp; Packing (EN)</label><input id="finFinishEn" required placeholder="e.g. Poly-bagged &amp; master carton bale packing" />
+          <button type="submit" class="orange">Save Finished Product</button>
+        </form>
+        <table>
+          <thead><tr><th>#</th><th>Slug</th><th>English Name</th><th>Uniform Hub</th><th>Action</th></tr></thead>
+          <tbody id="finishedBody"></tbody>
         </table>
       </div>
 
       <!-- Tab: Translations -->
       <div id="tab-translations" class="card tab-panel hidden">
-        <h2>Manual Translation Overrides & Languages</h2>
+        <h2>Manual Translation Overrides &amp; Future Languages</h2>
         <div class="row">
           <form id="translationForm" class="card" style="margin:0;">
-            <h3>Edit Translation Key</h3>
+            <h3>Edit UI Translation Key</h3>
             <label>Locale</label>
             <select id="transLocale">
               <option value="en">English (en)</option>
@@ -147,9 +327,9 @@
               <option value="es">Spanish (es)</option>
             </select>
             <label>Key Path</label>
-            <input id="transKey" required placeholder="e.g. home.heroSubtitle" />
+            <input id="transKey" required placeholder="e.g. home.heroH1, nav.fabrics, enquiryForm.submitButton" />
             <label>Translated Value</label>
-            <textarea id="transValue" rows="2" required></textarea>
+            <textarea id="transValue" rows="2" required placeholder="Enter exact translated text..."></textarea>
             <button type="submit">Save Translation</button>
           </form>
 
@@ -172,7 +352,7 @@
 
       <!-- Tab: Media -->
       <div id="tab-media" class="card tab-panel hidden">
-        <h2>Upload Original Fabric Photos & Approved Catalogue PDF</h2>
+        <h2>Upload Original Fabric Photos &amp; Approved Catalogue PDF</h2>
         <form id="mediaForm">
           <div class="row">
             <div>
@@ -191,14 +371,14 @@
           <button type="submit">Upload Asset</button>
         </form>
         <table style="margin-top:16px;">
-          <thead><tr><th>Original Name</th><th>Kind</th><th>URL Path</th><th>Size</th></tr></thead>
+          <thead><tr><th>Preview</th><th>Original Name</th><th>Kind</th><th>Size</th><th>Action</th></tr></thead>
           <tbody id="mediaBody"></tbody>
         </table>
       </div>
 
       <!-- Tab: SEO Redirects & P0 -->
       <div id="tab-seo" class="card tab-panel hidden">
-        <h2>301 Redirects & P0 Spam 410 Rules</h2>
+        <h2>301 Redirects &amp; P0 Spam 410 Rules</h2>
         <form id="ruleForm">
           <div class="row">
             <div><label>Source Path</label><input id="ruleSource" required placeholder="/old-page" /></div>
@@ -221,15 +401,80 @@
 
       <!-- Tab: Email Logs -->
       <div id="tab-email" class="card tab-panel hidden">
-        <h2>Email Configuration Health & Outbound Logs</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="margin:0;">Email Configuration Health &amp; Outbound Logs</h2>
+          <button id="testSmtpBtn" type="button" class="orange">Verify SMTP Connection</button>
+        </div>
         <div id="emailHealthBox" style="margin-bottom:16px;font-size:13px;"></div>
         <table>
           <thead><tr><th>Recipient</th><th>From</th><th>Reply-To</th><th>Subject</th><th>Status</th><th>Time</th></tr></thead>
           <tbody id="emailLogsBody"></tbody>
         </table>
       </div>
+
+      <!-- Tab: Company & SEO Settings -->
+      <div id="tab-settings" class="card tab-panel hidden">
+        <h2>Company Contact, Analytics, Search Console &amp; Catalogue PDF</h2>
+        <form id="settingsForm" style="margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+          <div class="row">
+            <div><label>Brand Name</label><input id="setBrand" placeholder="Vaibhav Silks" /></div>
+            <div><label>Established Year</label><input id="setYear" type="number" placeholder="1990" /></div>
+            <div><label>Mobile Number</label><input id="setMobile" placeholder="+91 8000123187" /></div>
+            <div><label>WhatsApp Number</label><input id="setWhatsapp" placeholder="+91 8000123187" /></div>
+            <div><label>Primary Enquiry Email</label><input id="setEmailPrimary" type="email" placeholder="sales@vaibhavsilks.com" /></div>
+            <div><label>Additional Enquiry Email</label><input id="setEmailAdd" type="email" placeholder="vaibhav@vaibhavsilks.com" /></div>
+            <div><label>Auto Confirmation Sender Email</label><input id="setEmailFrom" type="email" placeholder="info@vaibhavsilks.com" /></div>
+            <div><label>Website Domain</label><input id="setWebsite" placeholder="https://www.vaibhavsilks.com" /></div>
+            <div><label>Google Analytics 4 ID</label><input id="setGaId" placeholder="G-XXXXXXXXXX" /></div>
+            <div><label>Google Search Console Verification Token</label><input id="setGscToken" placeholder="google-site-verification token" /></div>
+          </div>
+          <div class="upload-slot" data-target="setCatPdf" data-kind="catalogue" data-accept="application/pdf,.pdf" data-label="Approved Catalogue PDF" data-pdf="true">
+            <label>Approved Catalogue PDF</label>
+            <input type="hidden" id="setCatPdf" />
+            <div class="upload-ui"></div>
+          </div>
+          <label>Company Address</label>
+          <input id="setAddress" placeholder="580-581, Jash Textile Market, Ring Road, Surat - 395002, INDIA" />
+          <button type="submit" class="orange">Save Company &amp; SEO Settings</button>
+        </form>
+
+        <h3>Change Admin Password</h3>
+        <form id="passwordForm">
+          <div class="row">
+            <div>
+              <label for="pwdCurrent">Current Password</label>
+              <div class="pwd-wrap">
+                <input id="pwdCurrent" type="password" required placeholder="Enter current password" />
+                <button type="button" class="pwd-toggle" data-pwd-toggle="pwdCurrent" aria-label="Show password" aria-pressed="false" title="Show password"></button>
+              </div>
+            </div>
+            <div>
+              <label for="pwdNew">New Password (min 8 chars)</label>
+              <div class="pwd-wrap">
+                <input id="pwdNew" type="password" minlength="8" required placeholder="Enter new password (min 8 chars)" />
+                <button type="button" class="pwd-toggle" data-pwd-toggle="pwdNew" aria-label="Show password" aria-pressed="false" title="Show password"></button>
+              </div>
+            </div>
+          </div>
+          <button type="submit">Update Password</button>
+        </form>
+      </div>
     </section>
   </main>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-icon">!</div>
+        <h3 id="confirmTitle" class="modal-title">Confirm Delete</h3>
+      </div>
+      <p id="confirmMessage" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" type="button" class="secondary">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="danger">Delete</button>
+      </div>
+    </div>
+  </div>
 
   <script src="/admin/app.js"></script>
 </body>
